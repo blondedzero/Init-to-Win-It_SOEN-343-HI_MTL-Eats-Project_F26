@@ -7,6 +7,7 @@ import com.shopeasy.Domain.RVW.RVWModule;
 import com.shopeasy.Foundation.entities.Order;
 import com.shopeasy.Foundation.entities.OrderStatus;
 import com.shopeasy.Foundation.entities.CourierStatus;
+import com.shopeasy.Foundation.entities.Courier;
 import com.shopeasy.Foundation.entities.Role;
 import com.shopeasy.Foundation.entities.User;
 import com.shopeasy.Foundation.repositories.CourierRepository;
@@ -16,6 +17,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 @Service
 public class OperatorRequestsModule {
     OrderRepository orderRepository;
@@ -44,8 +47,18 @@ public class OperatorRequestsModule {
     @Transactional(readOnly = true)
     public List<CourierDisplayData> getAllCouriersOnDuty(User user) {
         roleValidator.requireRole(user, Role.OPERATOR, "view all couriers");
-        return courierRepository.findByStatusIn(List.of(CourierStatus.IDLE, CourierStatus.CARRYING, CourierStatus.ASSIGNED)).stream()
-                .map(CourierDisplayData::from)
+        List<Courier> couriers = courierRepository.findByStatusIn(
+                List.of(CourierStatus.IDLE, CourierStatus.CARRYING, CourierStatus.ASSIGNED));
+        Map<Long, Order> currentOrders = new HashMap<>();
+        if (!couriers.isEmpty()) {
+            orderRepository.findByCourier_AccountIdInAndStatusInOrderByPlacedAtDesc(
+                            couriers.stream().map(Courier::getAccountId).toList(),
+                            List.of(OrderStatus.READY, OrderStatus.PICKED_UP))
+                    .forEach(order -> currentOrders.putIfAbsent(
+                            order.getCourier().getAccountId(), order));
+        }
+        return couriers.stream()
+                .map(courier -> CourierDisplayData.from(courier, currentOrders.get(courier.getAccountId())))
                 .toList();
     }
 

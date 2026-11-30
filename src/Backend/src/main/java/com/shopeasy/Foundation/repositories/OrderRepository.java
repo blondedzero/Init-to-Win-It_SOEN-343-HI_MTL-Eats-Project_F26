@@ -24,6 +24,8 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByStore_AccountIdAndStatusIn(Long courierId, Collection<OrderStatus> statuses);
 
     List<Order> findByCourier_AccountId(Long courierId);
+    List<Order> findByCourier_AccountIdInAndStatusInOrderByPlacedAtDesc(
+            Collection<Long> courierIds, Collection<OrderStatus> statuses);
     List<Order> findByCourier_AccountIdAndStatus(Long courierId, OrderStatus status);
     boolean existsByCourier_AccountIdAndStatus(Long courierId, OrderStatus status);
     List<Order> findByCourier_AccountIdAndStatusIn(Long courierId, Collection<OrderStatus> statuses);
