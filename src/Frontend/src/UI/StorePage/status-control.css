@@ -1,0 +1,9 @@
+.store-status-control {
+    display: flex;
+    gap: 1vw;
+}
+
+.store-status-control .buttons {
+    display: flex;
+    gap: 1vw;
+}

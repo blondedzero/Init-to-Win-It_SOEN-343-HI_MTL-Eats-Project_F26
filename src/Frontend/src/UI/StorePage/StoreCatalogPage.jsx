@@ -3,6 +3,7 @@ import { useOutletContext } from 'react-router-dom'
 import { getMyProducts, getCategories, addProduct, updateProduct, removeProduct, restoreProduct } from '../../api/Store'
 import { logSuccess } from '../Console/consoleLog'
 import StoreStatusControl from './StoreStatusControl'
+import { changeStoreStatus, getMyStore } from '../../api/Store'
 
 const money = (value) => `$${Number(value).toFixed(2)}`
 
@@ -33,14 +34,17 @@ export default function StoreCatalogPage() {
   const [categories, setCategories] = useState([])
   const [form, setForm] = useState(emptyForm)
   const [editingId, setEditingId] = useState(null)      // null = the form adds a new product
+  const [showProductForm, setShowProductForm] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [store, setStore] = useState()
 
   // --- loading data ---
   const load = useCallback(() => {
-    return Promise.all([getMyProducts(), getCategories()])
-      .then(([productList, categoryList]) => {
+    return Promise.all([getMyStore(), getMyProducts(), getCategories()])
+      .then(([storeResult, productList, categoryList]) => {
         setError('')
+        setStore(storeResult)
         setProducts(productList)
         setCategories(categoryList)
       })
@@ -75,6 +79,11 @@ export default function StoreCatalogPage() {
   }
 
   const startEditing = (product) => {
+    if (showProductForm && editingId === product.productId) {
+      cancelEditing()
+      return
+    }
+
     setEditingId(product.productId)
     setForm({
       name: product.name,
@@ -84,12 +93,25 @@ export default function StoreCatalogPage() {
       categoryName: product.category,
     })
     setError('')
+    setShowProductForm(true)
   }
 
   const cancelEditing = () => {
     setEditingId(null)
     setForm(emptyForm)
     setError('')
+    setShowProductForm(false)
+  }
+
+  const toggleProductForm = () => {
+    if (showProductForm) {
+      cancelEditing()
+      return
+    }
+    setEditingId(null)
+    setForm(emptyForm)
+    setError('')
+    setShowProductForm(true)
   }
 
   const handleSubmit = async (event) => {
@@ -113,61 +135,84 @@ export default function StoreCatalogPage() {
     if (ok) cancelEditing()
   }
 
+  const setStatus = async (status) => {
+    setBusy(true)
+    setError('')
+    try {
+      const updatedStore = await changeStoreStatus(status)
+      setStore(updatedStore)
+      logSuccess(`Store is now ${status.toLowerCase()}.`)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <>
       <div className="dash-title-row">
         <h2 className="dash-title">{user.storeName} — Catalog</h2>
-        <StoreStatusControl />
+        <StoreStatusControl store={store} setStatus={setStatus} busy={busy} error={error}/>
+        <button
+          type="button"
+          className="dash-button"
+          aria-expanded={showProductForm}
+          aria-controls="product-form"
+          onClick={toggleProductForm}
+        >
+          {showProductForm ? 'Close form' : 'Add product'}
+        </button>
         <button type="button" className="dash-button dash-button-light" onClick={load}>Refresh</button>
       </div>
       {error && <p className="dash-error">{error}</p>}
 
-      <form className="dash-card product-form" onSubmit={handleSubmit}>
-        <h3 className="dash-section-title">{editingId === null ? 'Add a product' : `Edit product #${editingId}`}</h3>
-        <div className="product-form-grid">
-          <label className="product-field">
-            <span>Name</span>
-            <input className="dash-input" name="name" value={form.name} onChange={handleChange} placeholder="Bananas" />
-          </label>
-          <label className="product-field">
-            <span>Category</span>
-            <select
-              className="dash-input"
-              name="categoryName"
-              value={form.categoryName}
-              onChange={handleChange}
-              required
-            >
-              <option value="">Select a category</option>
-              {categories.map((category) => (
-                <option key={category} value={category}>{category}</option>
-              ))}
-            </select>
-          </label>
-          <label className="product-field">
-            <span>Price ($)</span>
-            <input className="dash-input" name="price" type="number" min="0" step="0.01" value={form.price} onChange={handleChange} />
-          </label>
-          <label className="product-field">
-            <span>In stock</span>
-            <input className="dash-input" name="stockQuantity" type="number" min="0" step="1" value={form.stockQuantity} onChange={handleChange} />
-          </label>
-          <label className="product-field product-field-wide">
-            <span>Description</span>
-            <input className="dash-input" name="description" value={form.description} onChange={handleChange} placeholder="Optional" />
-          </label>
-        </div>
-        <div className="dash-actions">
-          <button type="submit" className="dash-button" disabled={busy}>
-            {editingId === null ? 'Add product' : 'Save changes'}
-          </button>
-          {editingId !== null && (
+      {showProductForm && (
+        <form id="product-form" className="dash-card product-form" onSubmit={handleSubmit}>
+          <h3 className="dash-section-title">{editingId === null ? 'Add a product' : `Edit product #${editingId}`}</h3>
+          <div className="product-form-grid">
+            <label className="product-field">
+              <span>Name</span>
+              <input className="dash-input" name="name" value={form.name} onChange={handleChange} placeholder="Bananas" />
+            </label>
+            <label className="product-field">
+              <span>Category</span>
+              <select
+                className="dash-input"
+                name="categoryName"
+                value={form.categoryName}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Select a category</option>
+                {categories.map((category) => (
+                  <option key={category} value={category}>{category}</option>
+                ))}
+              </select>
+            </label>
+            <label className="product-field">
+              <span>Price ($)</span>
+              <input className="dash-input" name="price" type="number" min="0" step="0.01" value={form.price} onChange={handleChange} />
+            </label>
+            <label className="product-field">
+              <span>In stock</span>
+              <input className="dash-input" name="stockQuantity" type="number" min="0" step="1" value={form.stockQuantity} onChange={handleChange} />
+            </label>
+            <label className="product-field product-field-wide">
+              <span>Description</span>
+              <input className="dash-input" name="description" value={form.description} onChange={handleChange} placeholder="Optional" />
+            </label>
+          </div>
+          <div className="dash-actions">
+            <button type="submit" className="dash-button" disabled={busy}>
+              {editingId === null ? 'Add product' : 'Save changes'}
+            </button>
             <button type="button" className="dash-button dash-button-light" onClick={cancelEditing} disabled={busy}>
               Cancel
             </button>
-          )}
-        </div>
-      </form>
+          </div>
+        </form>
+      )}
 
       <table className="dash-table">
         <thead>
@@ -182,7 +227,7 @@ export default function StoreCatalogPage() {
         </thead>
         <tbody>
           {products.length === 0 && (
-            <tr><td colSpan={6} className="dash-muted">No products yet — add your first one above.</td></tr>
+            <tr><td colSpan={6} className="dash-muted">No products yet — select Add product to create your first one.</td></tr>
           )}
           {products.map((p) => {
             const removed = p.status === 'UNAVAILABLE'

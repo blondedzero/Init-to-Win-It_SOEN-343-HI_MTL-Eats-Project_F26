@@ -107,7 +107,7 @@ export default function CourierPage() {
       {success && <p className="dash-success" role="status">{success}</p>}
 
       {dashboard && dashboard.orders.length === 0 && !error && (
-        <p className="dash-muted">You have no active delivery orders right now.</p>
+        <p className="dash-muted">You have no active delivery orders or order offers right now.</p>
       )}
       {dashboard?.orders.map((order) => {
         const busy = busyOrderId === order.orderId

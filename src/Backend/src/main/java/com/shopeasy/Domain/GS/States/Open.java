@@ -1,13 +1,14 @@
 package com.shopeasy.Domain.GS.States;
 
 import com.shopeasy.Domain.GS.StoreContext;
+import com.shopeasy.Domain.GS.exceptions.InvalidStoreTransitionException;
 import com.shopeasy.Foundation.entities.StoreStatus;
 
 public class Open implements GSState {
 
 
     public String openStore(StoreContext store, int queueSize) {
-        throw new IllegalStateException("Store is already open");
+        throw new InvalidStoreTransitionException("Store is already open");
     }
 
     public String pauseStore(StoreContext store) {

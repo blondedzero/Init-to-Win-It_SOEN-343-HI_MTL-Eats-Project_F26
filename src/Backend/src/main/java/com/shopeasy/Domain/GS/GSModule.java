@@ -2,6 +2,7 @@ package com.shopeasy.Domain.GS;
 
 
 import com.shopeasy.Domain.EventManager;
+import com.shopeasy.Domain.GS.exceptions.InvalidStoreTransitionException;
 import com.shopeasy.Domain.ORD.OrderData;
 import com.shopeasy.Domain.RoleValidator;
 import com.shopeasy.Domain.exceptions.NotFoundException;
@@ -84,7 +85,7 @@ public class GSModule {
         GroceryStore store = groceryStoreRepository.findById(storeId)
                 .orElseThrow(() -> new NotFoundException("Store " + storeId + " does not exist"));
         if (user.getRole() == Role.OPERATOR && store.getStatus() != StoreStatus.PAUSED) {
-            throw new IllegalStateException("An operator can only open a store from the paused state");
+            throw new InvalidStoreTransitionException("An operator can only open a store from the paused state");
         }
 
         int queueSize = orderRepository.countByStore_AccountIdAndStatusIn(store.getAccountId(), List.of(OrderStatus.ACCEPTED, OrderStatus.PREPARING));

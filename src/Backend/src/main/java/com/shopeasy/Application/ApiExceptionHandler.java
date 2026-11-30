@@ -4,11 +4,11 @@ import com.shopeasy.Domain.REG.exceptions.StoreAlreadyExistsException;
 import com.shopeasy.Domain.REG.exceptions.UserAlreadyExistsException;
 import com.shopeasy.Domain.REG.exceptions.InvalidCredentialsException;
 import com.shopeasy.Domain.REG.exceptions.UnauthenticatedException;
+import com.shopeasy.Domain.GS.exceptions.InvalidStoreTransitionException;
 import com.shopeasy.Domain.exceptions.NotFoundException;
 import com.shopeasy.Domain.exceptions.OrderAssignmentFailedException;
 import com.shopeasy.Domain.exceptions.PermissionDeniedException;
 import com.shopeasy.Domain.ORD.exceptions.OrderRuleViolationException;
-//import com.shopeasy.Domain.GS.exceptions.InvalidStoreTransitionException;
 import io.jsonwebtoken.JwtException;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
@@ -67,6 +67,12 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(OrderRuleViolationException.class)
     public ResponseEntity<Map<String, String>> orderRuleViolation(OrderRuleViolationException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("error", e.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidStoreTransitionException.class)
+    public ResponseEntity<Map<String, String>> invalidStoreTransition(InvalidStoreTransitionException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("error", e.getMessage()));
     }

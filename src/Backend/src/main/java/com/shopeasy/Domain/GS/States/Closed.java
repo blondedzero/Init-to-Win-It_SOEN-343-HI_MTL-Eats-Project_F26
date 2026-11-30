@@ -1,6 +1,7 @@
 package com.shopeasy.Domain.GS.States;
 
 import com.shopeasy.Domain.GS.StoreContext;
+import com.shopeasy.Domain.GS.exceptions.InvalidStoreTransitionException;
 import com.shopeasy.Foundation.entities.StoreStatus;
 
 public class Closed implements GSState {
@@ -11,11 +12,11 @@ public class Closed implements GSState {
     }
 
     public String pauseStore(StoreContext store) {
-        throw new IllegalStateException("Cannot pause a closed Store");
+        throw new InvalidStoreTransitionException("Cannot pause a closed Store");
     }
 
     public String closeStore(StoreContext store) {
-        throw new IllegalStateException("Cannot close a closed Store");
+        throw new InvalidStoreTransitionException("Cannot close a closed Store");
 
     }
 

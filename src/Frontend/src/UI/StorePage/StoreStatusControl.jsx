@@ -1,31 +1,9 @@
 import { useEffect, useState } from 'react'
 import { changeStoreStatus, getMyStore, STORESTATUS } from '../../api/Store'
 import { logSuccess } from '../Console/consoleLog'
+import "./status-control.css"
 
-export default function StoreStatusControl() {
-  const [store, setStore] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    getMyStore()
-      .then(setStore)
-      .catch((err) => setError(err.message))
-  }, [])
-
-  const setStatus = async (status) => {
-    setBusy(true)
-    setError('')
-    try {
-      const updatedStore = await changeStoreStatus(status)
-      setStore(updatedStore)
-      logSuccess(`Store is now ${status.toLowerCase()}.`)
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
-  }
+export default function StoreStatusControl({store, setStatus, error, busy}) {
 
   if (!store) {
     return error
@@ -34,11 +12,13 @@ export default function StoreStatusControl() {
   }
 
   return (
-    <div className="dash-actions">
-      {error && <span className="dash-error" role="alert">{error}</span>}
-      <span className={`dash-badge dash-badge-${store.status.toLowerCase()}`}>
+    <>
+    <div className="store-status-control">
+  
+      <div className={`dash-badge dash-badge-${store.status.toLowerCase()}`}>
         {store.status}
-      </span>
+      </div>
+      <div className='buttons'>
       <button
         type="button"
         className="dash-button"
@@ -63,6 +43,9 @@ export default function StoreStatusControl() {
       >
         Close Store
       </button>
+      </div>
+            
     </div>
+    </>
   )
 }

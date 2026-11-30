@@ -55,7 +55,7 @@ export function OperatorOrderCard({order, tab, handleOperation, stores = [], idl
                 {showCouriers && <div className="op-courier-options" id={`courier-options-${order.orderId}`}>
                     <p className="dash-muted">Available couriers, closest to the store first</p>
                     {couriersByDistance.length === 0
-                        ? <p className="dash-muted">No idle couriers are currently available.</p>
+                        ? <p className="dash-muted">No idle couriers without an order offer are available. Idle couriers with an offer are excluded.</p>
                         : couriersByDistance.map(({courier, distance}) => (
                             <div className="op-courier-option" key={courier.courierId}>
                                 <span>
@@ -149,8 +149,8 @@ export function OperatorCourierCard({courier}) {
             </h4>
             <span className={`dash-badge dash-badge-${courier.status.toLowerCase()}`}>{courier.status}</span>
         </div>
-        { courier.status != COURIERSTATUS.OFFLINE && <p className="dash-muted">
-            TBD
+        { courier.status != COURIERSTATUS.OFFLINE && courier.orderId != null && <p className="dash-muted">
+            {courier.status === COURIERSTATUS.IDLE && !courier.courierAccepted ? "Order offered" : "Order"}: #{courier.orderId}
         </p>}
         </article>
     )

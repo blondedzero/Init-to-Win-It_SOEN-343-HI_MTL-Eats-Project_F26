@@ -44,7 +44,7 @@ export default function OrderHistoryLine({ order, role, onRefund, onRate, rating
                     {refundFeedback.error || refundFeedback.success}
                 </p>
             )}
-            {order.rating && <RatingDetails rating={order.rating} maxScore={ratingScale?.maxScore} />}
+            {order.rating && <RatingDetails rating={order.rating} maxScore={ratingScale?.maxScore} role={role} />}
             {canRateOrder && ratingScale && <RatingSection
                 order={order}
                 scale={ratingScale}

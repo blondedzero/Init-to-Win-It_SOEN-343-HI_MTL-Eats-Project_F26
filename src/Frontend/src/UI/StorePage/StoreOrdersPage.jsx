@@ -13,6 +13,7 @@ import {
 import { logSuccess } from '../Console/consoleLog'
 import OrderCard, { OrderReadyCard } from './OrderCard'
 import StoreStatusControl from './StoreStatusControl'
+import { changeStoreStatus, getMyStore } from '../../api/Store'
 
 export default function StoreOrdersPage() {
   const { user } = useOutletContext()
@@ -23,15 +24,18 @@ export default function StoreOrdersPage() {
   const [error, setError] = useState('')
   const [busyOrderId, setBusyOrderId] = useState(null)
   const [rejecting, setRejecting] = useState({})
+  const [busy, setBusy] = useState(false)
+  const [store, setStore] = useState()
 
   const load = useCallback(() => {
-    return Promise.all([getIncomingOrders(), getQueue(), getOrdersInPreparation(), getReadyOrders()])
-      .then(([incomingOrders, preparationQueue, inPreparation, readyOrders]) => {
+    return Promise.all([getMyStore(), getIncomingOrders(), getQueue(), getOrdersInPreparation(), getReadyOrders()])
+      .then(([storeResult, incomingOrders, preparationQueue, inPreparation, readyOrders]) => {
         setError('')
         setIncoming(incomingOrders)
         setQueue(preparationQueue)
         setPreparing(inPreparation)
         setReady(readyOrders)
+        setStore(storeResult)
       })
       .catch((err) => setError(err.message))
   }, [])
@@ -63,11 +67,25 @@ export default function StoreOrdersPage() {
     }
   }
 
+  const setStatus = async (status) => {
+    setBusy(true)
+    setError('')
+    try {
+      const updatedStore = await changeStoreStatus(status)
+      setStore(updatedStore)
+      logSuccess(`Store is now ${status.toLowerCase()}.`)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <>
       <div className="dash-title-row">
         <h2 className="dash-title">{user.storeName}</h2>
-        <StoreStatusControl />
+        <StoreStatusControl store={store} setStatus={setStatus} busy={busy} error={error}/>
         <button type="button" className="dash-button dash-button-light" onClick={load}>Refresh</button>
       </div>
       {error && <p className="dash-error">{error}</p>}
