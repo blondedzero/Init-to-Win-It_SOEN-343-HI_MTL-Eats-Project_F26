@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 /*
 Pricing rules:
-- Add smallOrderFee to subtotal if items <= smallOrderThreshold
+- Add smallOrderFee to subtotal if total item quantity <= smallOrderThreshold
 - Service fee is computed on subtotal (items cost + small order fee if applicable)
 - Delivery fee is computed on subtotal (items cost + small order fee if applicable)
 - Tax is computed on subtotal (items cost + small order fee if applicable)

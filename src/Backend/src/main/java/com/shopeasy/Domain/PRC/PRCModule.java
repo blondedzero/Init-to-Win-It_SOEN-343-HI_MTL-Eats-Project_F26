@@ -46,7 +46,10 @@ public class PRCModule {
 
     @Transactional
     public Order calculateOrderTotalCost(Order order) {
-        if (order.getItems().size() < prcRules.smallOrderThreshold()) {
+        int itemCount = order.getItems().stream()
+                .mapToInt(item -> item.getQuantity())
+                .sum();
+        if (itemCount <= prcRules.smallOrderThreshold()) {
             order.setSmallOrderFee(prcRules.smallOrderFee());
             order.setSubtotal(order.getSubtotal().add(order.getSmallOrderFee()));
         }
