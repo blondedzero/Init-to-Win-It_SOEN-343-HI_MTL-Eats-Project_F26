@@ -9,13 +9,13 @@ x-demo:
 
 services:
   web:
-    image: ghcr.io/blondedzero/init-to-win-it_soen-343-hi_mtl-eats-project_f26-frontend:e07dd6ecae631cdedabeb93feba34fab6b33794f
+    image: ghcr.io/blondedzero/init-to-win-it_soen-343-hi_mtl-eats-project_f26-frontend:9ca86237aa1dda97b0dc0947ab67d6427f67c762
     depends_on:
       backend:
         condition: service_healthy
 
   backend:
-    image: ghcr.io/blondedzero/init-to-win-it_soen-343-hi_mtl-eats-project_f26-backend:e07dd6ecae631cdedabeb93feba34fab6b33794f
+    image: ghcr.io/blondedzero/init-to-win-it_soen-343-hi_mtl-eats-project_f26-backend:9ca86237aa1dda97b0dc0947ab67d6427f67c762
     depends_on:
       db:
         condition: service_healthy
