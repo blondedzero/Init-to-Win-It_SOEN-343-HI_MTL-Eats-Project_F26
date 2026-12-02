@@ -144,6 +144,50 @@ export default function LoginPage() {
           <span>Don't have an account? <Link to="/register">Register</Link></span>
         </form>
       </div>
+
+      <section className="demo-accounts" aria-labelledby="demo-accounts-heading">
+        <h2 id="demo-accounts-heading">Demo Accounts</h2>
+        <div className="demo-accounts-table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Email</th>
+                <th scope="col">Password</th>
+                <th scope="col">Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>customer[<i>1-4</i>]@email.com</td>
+                <td>test</td>
+                <td><span className="demo-role">Customer</span></td>
+              </tr>
+              <tr>
+                <td>store@[<i>storeName</i>].com
+                  <ul className='demo-stores'>
+                    <li>iga</li>
+                    <li>walmart</li>
+                    <li>provigo</li>
+                  </ul>
+                </td>
+                <td>test</td>
+                <td><span className="demo-role">Grocery Store</span></td>
+              </tr>
+              <tr>
+                <td>courier[<i>1-4</i>]@email.com</td>
+                <td>test</td>
+                <td><span className="demo-role">Courier</span></td>
+              </tr>
+              <tr>
+                <td>operator@email.com</td>
+                <td>test</td>
+                <td><span className="demo-role">Operator</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
     </main>
   )
 }

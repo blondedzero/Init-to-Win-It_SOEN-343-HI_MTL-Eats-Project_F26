@@ -1,8 +1,10 @@
 .register-page {
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 20px;
   padding: 32px 20px;
 }
 
@@ -10,6 +12,8 @@
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(0, 0, 0, 0.18);
   padding: 32px;
+  width: min(420px, 100%);
+  box-sizing: border-box;
 }
 
 .register-header {
@@ -131,7 +135,81 @@
   align-items: center;
 }
 
+.demo-accounts {
+  width: min(720px, 100%);
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #dadada;
+  overflow: hidden;
+  font-family: inherit;
+  color: #1f2937;
+}
+
+.demo-accounts h2 {
+  margin: 0;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #1f2937;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.demo-accounts-table {
+  overflow-x: auto;
+}
+
+.demo-accounts table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-family: inherit;
+  color: #374151;
+  font-size: 0.9rem;
+}
+
+.demo-accounts th,
+.demo-accounts td {
+  padding: 12px 20px;
+  border-bottom: 1px solid #edf0f4;
+  color: #374151;
+  white-space: nowrap;
+}
+
+.demo-accounts th {
+  background: #f8fafc;
+  color: #374151;
+  font-size: 0.78rem;
+  font-family: inherit;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.demo-accounts tbody tr:last-child td {
+  border-bottom: none;
+}
+.demo-role {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #374151;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.demo-stores {
+  display: flex;
+  gap: 25px;
+}
+
 @media (max-width: 640px) {
+  .register-page {
+    justify-content: flex-start;
+  }
+
   .register-card {
     padding: 22px 18px;
   }
